@@ -1,0 +1,24 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.gewenbo01-debug/geopulse-x402",
+  "title": "GeoPulse x402",
+  "description": "Audit ChatGPT Search, Perplexity, and Claude citation readiness: 8 AI crawlers in robots.txt, /llms.txt spec, Schema.org JSON-LD, SSR density, and copy-paste fix generation.",
+  "repository": {
+    "url": "https://github.com/gewenbo01-debug/geopulse-x402",
+    "source": "github"
+  },
+  "version": "1.0.0",
+  "icons": [
+    {
+      "src": "https://geopulse.psyverse.fun/icon.svg",
+      "mimeType": "image/svg+xml",
+      "sizes": ["any"]
+    }
+  ],
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://geopulse.psyverse.fun/mcp"
+    }
+  ]
+}

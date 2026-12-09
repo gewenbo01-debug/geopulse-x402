@@ -1,0 +1,28 @@
+{
+  "name": "geopulse-x402",
+  "version": "1.0.0",
+  "description": "Live GEO (Generative Engine Optimization) & AI Search Citation Readiness Auditor, llms.txt generator, Remote MCP, and x402 Base USDC API.",
+  "type": "module",
+  "main": "server.js",
+  "bin": {
+    "geopulse-x402": "./bin/cli.mjs"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node test/verify.mjs"
+  },
+  "keywords": [
+    "geo",
+    "generative-engine-optimization",
+    "llms-txt",
+    "ai-seo",
+    "x402",
+    "mcp",
+    "json-ld"
+  ],
+  "author": "GeWenbo (gewenbo.eth)",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  }
+}
