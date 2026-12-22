@@ -293,17 +293,45 @@ npx -y github:gewenbo01-debug/geopulse-x402 --scan-dir .</pre>
 
 export function renderGuidePage(guide) {
   const canonicalUrl = `${CANONICAL_URL}/guides/${guide.slug}`;
-  const faqSchema = `<script type="application/ld+json">${JSON.stringify({
+  const appSchema = {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    name: guide.title,
+    applicationCategory: "DeveloperApplication",
+    operatingSystem: "Web",
+    url: canonicalUrl,
+  };
+  const faqSchema = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
-    mainEntity: [
-      {
-        "@type": "Question",
-        name: guide.faqQ,
-        acceptedAnswer: { "@type": "Answer", text: guide.faqA },
-      },
-    ],
-  })}</script>`;
+    mainEntity: (guide.faqs || []).map((f) => ({
+      "@type": "Question",
+      name: f.q,
+      acceptedAnswer: { "@type": "Answer", text: f.a },
+    })),
+  };
+  const extraHead = `<script type="application/ld+json">${JSON.stringify(appSchema)}</script>
+<script type="application/ld+json">${JSON.stringify(faqSchema)}</script>`;
+
+  const tableRows = (guide.benchmarkRows || [])
+    .map(
+      (r) => `<tr>
+        <td><strong>${esc(r.metric)}</strong></td>
+        <td>${esc(r.target)}</td>
+        <td>${esc(r.risk)}</td>
+        <td>${esc(r.impact)}</td>
+      </tr>`
+    )
+    .join("");
+
+  const faqHtml = (guide.faqs || [])
+    .map(
+      (f) => `<div style="margin-bottom:12px;border-bottom:1px solid var(--bd);padding-bottom:10px">
+        <strong>${esc(f.q)}</strong>
+        <p style="margin:6px 0 0">${esc(f.a)}</p>
+      </div>`
+    )
+    .join("");
 
   const bodyHtml = `
     <div class="card">
@@ -311,22 +339,74 @@ export function renderGuidePage(guide) {
       <span class="pill">${esc(guide.keyword)}</span>
       <h1>${esc(guide.title)}</h1>
       <p>${esc(guide.description)}</p>
-      <h2>Quick Answer: ${esc(guide.faqQ)}</h2>
-      <p>${esc(guide.faqA)}</p>
+
+      <h2>Interactive GEO Readiness Check (${esc(guide.keyword)})</h2>
+      <form id="guideScanForm" style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px">
+        <input id="guideUrl" type="url" value="https://geopulse.psyverse.fun" placeholder="https://your-saas.com" style="flex:2;min-width:220px" required />
+        <select id="guideStack" style="flex:1;min-width:170px">
+          <option value="nextjs">Next.js App Router</option>
+          <option value="astro">Astro / Static SSG</option>
+          <option value="cloudflare">Cloudflare Pages / Workers</option>
+          <option value="vite">Vite React SPA</option>
+        </select>
+        <button type="submit">Run Live Audit</button>
+      </form>
+      <div id="guideOut" style="display:none;margin-top:10px"></div>
+    </div>
+
+    <div class="card">
+      <h2>Benchmark Standards &amp; Failure Modes</h2>
+      <table>
+        <thead><tr><th>Check</th><th>Target Spec</th><th>Common Failure</th><th>Citation Impact</th></tr></thead>
+        <tbody>${tableRows}</tbody>
+      </table>
+    </div>
+
+    <div class="card">
       <h2>Actionable Implementation Steps</h2>
       <ul>${guide.tips.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>
-      <div style="margin-top:18px;display:flex;gap:12px;flex-wrap:wrap">
-        <a class="btn" href="/">Run Free Live GEO Scan</a>
+      <div style="border-top:1px solid var(--bd);padding-top:12px;margin-top:12px">
+        <strong>Objective Approach Guide</strong>
+        <p style="margin:6px 0 0">${esc(guide.honestTradeoff)}</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Frequently Asked Questions</h2>
+      ${faqHtml}
+      <div style="margin-top:14px;display:flex;gap:12px;flex-wrap:wrap">
+        <a class="btn" href="/">Full GEO Site Auditor</a>
         <a class="btn btn-ghost" href="/#kit-checkout">Get $29 Production GEO Kit</a>
       </div>
     </div>
+
+    <script>
+      document.getElementById("guideScanForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const out = document.getElementById("guideOut");
+        const url = document.getElementById("guideUrl").value.trim();
+        const stack = document.getElementById("guideStack").value;
+        out.style.display = "block";
+        out.innerHTML = "<p>Auditing " + url + " for " + stack + "...</p>";
+        try {
+          const res = await fetch("/api/scan?url=" + encodeURIComponent(url));
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error || "Scan failed");
+          out.innerHTML = "<p style='color:var(--good);font-weight:700;'>" + data.grade + " (" + data.score + "/100) · AI Crawlers: " +
+            data.checks.aiCrawlersAllowed + "/" + data.checks.aiCrawlersTotal + " · SSR Words: " + data.checks.ssrWords +
+            " · Stack preset: " + stack + "</p><p><a href='/report?url=" + encodeURIComponent(data.targetUrl) + "'>Open Shareable Report</a></p>";
+        } catch (err) {
+          out.innerHTML = "<p style='color:var(--bad)'>" + err.message + "</p>";
+        }
+      });
+    </script>
   `;
 
   return layoutHtml({
     title: `${guide.title} | ${SERVICE_NAME}`,
     description: guide.description,
     canonicalUrl,
-    extraHead: faqSchema,
+    extraHead,
     bodyHtml,
   });
 }

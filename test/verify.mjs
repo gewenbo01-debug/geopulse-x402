@@ -114,6 +114,21 @@ async function testHttpEndpoints() {
     assert.equal(badgeRes.status, 200);
     assert.ok((await badgeRes.text()).includes("<svg"));
     assert.equal(reportRes.status, 200);
+
+    for (const slug of [
+      "chatgpt-citation-checklist",
+      "llms-txt-generator-nextjs",
+      "robots-txt-for-ai-crawlers",
+      "perplexity-seo-schema-jsonld",
+      "ssr-vs-csr-for-ai-search",
+    ]) {
+      const guideRes = await fetch(`${base}/guides/${slug}`);
+      assert.equal(guideRes.status, 200);
+      const guideHtml = await guideRes.text();
+      assert.ok(guideHtml.includes("FAQPage"));
+      assert.ok(guideHtml.includes("SoftwareApplication"));
+      assert.ok(guideHtml.includes("guideScanForm"));
+    }
   } finally {
     server.close();
   }
