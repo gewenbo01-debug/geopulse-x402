@@ -1,5 +1,7 @@
 # GeoPulse x402 — AI Search & GEO Citation Readiness Auditor
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-gewenbo01-debug-geopulse-x402-6d25041a/badge.svg)](https://www.tensorblock.co/mcp/servers/github-gewenbo01-debug-geopulse-x402-6d25041a)
+
 Live SSRF-safe **Generative Engine Optimization (GEO)** scanner, `/llms.txt` & `robots.txt` generator, Remote + `stdio` MCP server, and x402 Base USDC API.
 
 ## Links
